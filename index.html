@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monoclonal Antibodies Interactive Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        }
+
+        .card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .interactive-step {
+            transition: all 0.3s ease;
+        }
+
+        .active-step {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+            transform: scale(1.02);
+        }
+
+        .antibody-shape {
+            fill: none;
+            stroke: #3b82f6;
+            stroke-width: 8;
+            stroke-linecap: round;
+        }
+
+        /* Simulation Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+
+        .cell-fusion {
+            animation: fuse 1s forwards;
+        }
+        @keyframes fuse {
+            to { transform: scale(1.2); filter: hue-rotate(90deg); }
+        }
+    </style>
+</head>
+<body class="gradient-bg text-slate-800">
+
+    <!-- Header & Learning Objectives -->
+    <header class="bg-blue-600 text-white py-12 px-6 text-center shadow-lg">
+        <h1 class="text-4xl md:text-5xl font-bold mb-4">Monoclonal Antibodies</h1>
+        <p class="text-xl opacity-90 italic">A Comprehensive Interactive Guide</p>
+        
+        <div class="mt-8 max-w-4xl mx-auto flex flex-wrap justify-center gap-4">
+            <div class="bg-white/10 p-4 rounded-lg backdrop-blur-md border border-white/20 w-full md:w-auto">
+                <h3 class="font-bold mb-2 underline">Learning Objectives</h3>
+                <ul class="text-sm text-left list-disc list-inside">
+                    <li>Describe how monoclonal antibodies are produced.</li>
+                    <li>Explain the uses of monoclonal antibodies in medicine.</li>
+                    <li>Analyze benefits and limitations of MAB treatments.</li>
+                </ul>
+            </div>
+            <div class="bg-white/10 p-4 rounded-lg backdrop-blur-md border border-white/20">
+                <h3 class="font-bold mb-2 underline">Keywords</h3>
+                <div class="flex flex-wrap gap-2 text-xs justify-center">
+                    <span class="bg-blue-500 px-2 py-1 rounded">Antigen</span>
+                    <span class="bg-blue-500 px-2 py-1 rounded">Hybridoma</span>
+                    <span class="bg-blue-500 px-2 py-1 rounded">Myeloma</span>
+                    <span class="bg-blue-500 px-2 py-1 rounded">Efficacy</span>
+                    <span class="bg-blue-500 px-2 py-1 rounded">Placebo</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-6 py-12 space-y-16">
+
+        <!-- 1. What are they? -->
+        <section class="card p-8">
+            <div class="flex flex-col md:flex-row items-center gap-8">
+                <div class="flex-1">
+                    <h2 class="text-3xl font-bold text-blue-700 mb-4">Understanding the Basics</h2>
+                    <div class="space-y-4 text-lg leading-relaxed">
+                        <p><strong class="text-blue-600">Mono</strong> = Single or One | <strong class="text-blue-600">Clone</strong> = Same Copy</p>
+                        <p>Pathogens have protein markers on their surface known as <span class="font-bold text-red-500">Antigens</span>.</p>
+                        <p>White blood cells called <span class="font-semibold">Lymphocytes</span> recognize these antigens and produce specific antibodies to destroy them.</p>
+                        <p class="bg-blue-50 p-4 border-l-4 border-blue-500 italic">
+                            "Monoclonal antibodies are identical copies of a single type of antibody, produced in large quantities using hybridoma cells."
+                        </p>
+                    </div>
+                </div>
+                <div class="w-full md:w-64 flex justify-center">
+                    <svg viewBox="0 0 100 100" class="w-48 h-48 animate-pulse">
+                        <path d="M50,40 L50,70 M50,40 L30,20 M50,40 L70,20" class="antibody-shape" />
+                        <circle cx="50" cy="80" r="10" fill="#3b82f6" />
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Production Process (Interactive) -->
+        <section>
+            <h2 class="text-3xl font-bold text-center mb-8">How are Monoclonal Antibodies Produced?</h2>
+            
+            <!-- Dynamic Simulation Area -->
+            <div class="card p-8 mb-12 bg-slate-50 border-2 border-blue-100">
+                <div class="flex flex-col md:flex-row gap-8 items-center">
+                    <div class="w-full md:w-1/2 flex flex-col items-center justify-center min-h-[300px] bg-white rounded-xl shadow-inner border relative overflow-hidden" id="sim-viewport">
+                        <!-- Initial Content -->
+                        <div id="sim-stage-content" class="flex flex-col items-center">
+                             <div class="text-slate-400 text-center px-4">Click "Start Simulation" to see the biological process in action.</div>
+                        </div>
+                    </div>
+                    
+                    <div class="w-full md:w-1/2 space-y-6">
+                        <div class="bg-blue-600 text-white p-4 rounded-lg shadow-md">
+                            <h4 class="font-bold text-lg mb-1" id="sim-title">Production Simulator</h4>
+                            <p class="text-sm opacity-90" id="sim-description">Witness the creation of hybridoma cells.</p>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="startProductionSim()" class="bg-blue-500 text-white px-6 py-2 rounded-full hover:bg-blue-600 transition shadow font-bold">Start Simulation</button>
+                            <button id="next-sim-btn" onclick="nextSimStep()" class="bg-emerald-500 text-white px-6 py-2 rounded-full hover:bg-emerald-600 transition shadow font-bold opacity-50 cursor-not-allowed" disabled>Next Step</button>
+                        </div>
+
+                        <div class="grid grid-cols-6 gap-1" id="sim-progress-dots">
+                            <div class="h-2 bg-slate-200 rounded"></div>
+                            <div class="h-2 bg-slate-200 rounded"></div>
+                            <div class="h-2 bg-slate-200 rounded"></div>
+                            <div class="h-2 bg-slate-200 rounded"></div>
+                            <div class="h-2 bg-slate-200 rounded"></div>
+                            <div class="h-2 bg-slate-200 rounded"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="production-steps">
+                <!-- Step 1 -->
+                <div class="card p-6 interactive-step border-2 border-transparent cursor-pointer hover:border-blue-300" onclick="highlightStep(this, 1)">
+                    <div class="flex items-center gap-4 mb-3">
+                        <span class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">1</span>
+                        <h4 class="font-bold">Vaccination</h4>
+                    </div>
+                    <p class="text-sm">A mouse is vaccinated by injecting it with specific antigens.</p>
+                    <div class="mt-4 flex justify-center">
+                        <svg width="60" height="40" viewBox="0 0 60 40">
+                             <ellipse cx="30" cy="25" rx="20" ry="12" fill="#d1d5db" />
+                             <circle cx="45" cy="20" r="4" fill="#d1d5db" />
+                             <rect x="5" y="10" width="15" height="2" fill="#94a3b8" />
+                        </svg>
+                    </div>
+                </div>
+                <!-- Step 2 -->
+                <div class="card p-6 interactive-step border-2 border-transparent cursor-pointer hover:border-blue-300" onclick="highlightStep(this, 2)">
+                    <div class="flex items-center gap-4 mb-3">
+                        <span class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">2</span>
+                        <h4 class="font-bold">Extraction</h4>
+                    </div>
+                    <p class="text-sm">B-Lymphocyte cells are removed from the mouse's spleen.</p>
+                    <div class="mt-4 flex justify-center">
+                         <circle cx="30" cy="20" r="10" fill="#60a5fa" />
+                         <text x="25" y="24" font-size="10" fill="white">B</text>
+                    </div>
+                </div>
+                <!-- Step 3 -->
+                <div class="card p-6 interactive-step border-2 border-transparent cursor-pointer hover:border-blue-300" onclick="highlightStep(this, 3)">
+                    <div class="flex items-center gap-4 mb-3">
+                        <span class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">3</span>
+                        <h4 class="font-bold">Myeloma Preparation</h4>
+                    </div>
+                    <p class="text-sm">Cancerous white blood cells (myeloma cells) are prepared.</p>
+                    <div class="mt-4 flex justify-center">
+                         <circle cx="30" cy="20" r="12" fill="#f87171" fill-opacity="0.6" stroke="#ef4444" />
+                    </div>
+                </div>
+                <!-- Step 4 -->
+                <div class="card p-6 interactive-step border-2 border-transparent cursor-pointer hover:border-blue-300" onclick="highlightStep(this, 4)">
+                    <div class="flex items-center gap-4 mb-3">
+                        <span class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">4</span>
+                        <h4 class="font-bold">Fusion (Hybridoma)</h4>
+                    </div>
+                    <p class="text-sm">Lymphocytes fuse with myeloma cells to form Hybridoma cells.</p>
+                    <div class="mt-4 flex justify-center">
+                         <circle cx="20" cy="20" r="10" fill="#60a5fa" />
+                         <circle cx="35" cy="20" r="10" fill="#f87171" fill-opacity="0.8" />
+                    </div>
+                </div>
+                <!-- Step 5 -->
+                <div class="card p-6 interactive-step border-2 border-transparent cursor-pointer hover:border-blue-300" onclick="highlightStep(this, 5)">
+                    <div class="flex items-center gap-4 mb-3">
+                        <span class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">5</span>
+                        <h4 class="font-bold">Cloning</h4>
+                    </div>
+                    <p class="text-sm">Hybridoma cells are cultured; those producing antibodies are separated.</p>
+                    <div class="mt-4 flex justify-center gap-1">
+                         <circle cx="10" cy="20" r="6" fill="#8b5cf6" />
+                         <circle cx="25" cy="20" r="6" fill="#8b5cf6" />
+                         <circle cx="40" cy="20" r="6" fill="#8b5cf6" />
+                    </div>
+                </div>
+                <!-- Step 6 -->
+                <div class="card p-6 interactive-step border-2 border-transparent cursor-pointer hover:border-blue-300" onclick="highlightStep(this, 6)">
+                    <div class="flex items-center gap-4 mb-3">
+                        <span class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">6</span>
+                        <h4 class="font-bold">Harvesting</h4>
+                    </div>
+                    <p class="text-sm">Large quantities of monoclonal antibodies are collected and separated.</p>
+                    <div class="mt-4 flex justify-center">
+                         <path d="M20,20 L20,30 M20,20 L15,15 M20,20 L25,15" stroke="#8b5cf6" stroke-width="2" fill="none" />
+                         <path d="M40,20 L40,30 M40,20 L35,15 M40,20 L45,15" stroke="#8b5cf6" stroke-width="2" fill="none" class="ml-2" />
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Uses & Cancer Treatment -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="card p-8 bg-white/80">
+                <h3 class="text-2xl font-bold mb-6 text-blue-700">Medical Uses</h3>
+                <ul class="space-y-4">
+                    <li class="flex items-start gap-3">
+                        <div class="bg-green-100 p-1 rounded">✅</div>
+                        <span><strong>Diagnostic Tool:</strong> Detecting HIV/AIDS, Herpes, and Chlamydia.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <div class="bg-green-100 p-1 rounded">✅</div>
+                        <span><strong>Pregnancy Tests:</strong> Identifying HCG hormones in urine.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <div class="bg-green-100 p-1 rounded">✅</div>
+                        <span><strong>Hormone Tracking:</strong> Measuring levels of chemicals in blood.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <div class="bg-green-100 p-1 rounded">✅</div>
+                        <span><strong>Interferon Production:</strong> Used to treat Hepatitis and Cancer.</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="card p-8 bg-red-50/50 border-t-4 border-red-500">
+                <h3 class="text-2xl font-bold mb-6 text-red-700">Cancer Treatment</h3>
+                <div class="space-y-4 text-sm">
+                    <p><strong>1. Direct Attack:</strong> Antibodies bind to cancer cell antigens, triggering white blood cells to destroy them.</p>
+                    <p><strong>2. Blocking Growth:</strong> Some antibodies block receptor sites, preventing growth signals from reaching the cell.</p>
+                    <p><strong>3. Targeted Delivery:</strong> Antibodies carry radioactive substances or toxic drugs directly to cancer cells, sparing healthy tissue.</p>
+                    <div class="p-4 bg-white rounded border border-red-200">
+                        <h4 class="font-bold text-red-600 mb-2">Visualization</h4>
+                        <div class="flex items-center justify-center gap-4 py-4">
+                             <div class="w-16 h-16 rounded-full bg-red-200 border-2 border-red-400 flex items-center justify-center relative">
+                                <span class="text-[8px]">Cancer Cell</span>
+                                <div class="absolute -top-2 right-0 rotate-45 text-blue-600 font-bold font-serif">Y</div>
+                             </div>
+                             <span class="text-2xl">➡️</span>
+                             <div class="w-12 h-12 text-red-500">💥</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Pregnancy Test Interactive -->
+        <section class="card p-8 overflow-hidden">
+            <h2 class="text-3xl font-bold text-center mb-8">Interactive: Pregnancy Test Simulator</h2>
+            <div class="flex flex-col items-center">
+                <div id="test-stick" class="w-full max-w-lg h-16 bg-slate-100 rounded-full border-4 border-slate-300 relative flex items-center px-8 mb-8">
+                    <div class="w-1/4 text-center text-[10px] uppercase font-bold text-slate-400">Reaction Zone</div>
+                    <div class="flex-1 flex justify-around">
+                        <div id="result-window" class="w-12 h-8 bg-white border-2 border-slate-300 rounded flex items-center justify-center">
+                            <div id="result-line" class="w-1 h-6 bg-blue-500 hidden"></div>
+                        </div>
+                        <div id="control-window" class="w-12 h-8 bg-white border-2 border-slate-300 rounded flex items-center justify-center">
+                            <div id="control-line" class="w-1 h-6 bg-blue-500 hidden"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 mb-8">
+                    <button onclick="simulateTest(true)" class="bg-blue-600 text-white px-6 py-2 rounded-full hover:bg-blue-700 shadow-md">Add HCG (Positive)</button>
+                    <button onclick="simulateTest(false)" class="bg-slate-500 text-white px-6 py-2 rounded-full hover:bg-slate-600 shadow-md">Clear Test</button>
+                </div>
+
+                <div id="test-steps" class="w-full grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    <div class="p-3 bg-blue-50 rounded border border-blue-100">1. Urine passes through reaction zone.</div>
+                    <div class="p-3 bg-blue-50 rounded border border-blue-100">2. HCG binds to mobile anti-HCG antibodies.</div>
+                    <div class="p-3 bg-blue-50 rounded border border-blue-100">3. Bound HCG triggers dye in Result Window.</div>
+                    <div class="p-3 bg-blue-50 rounded border border-blue-100">4. Excess antibodies trigger dye in Control Window.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Benefits vs Limitations -->
+        <section>
+            <h2 class="text-3xl font-bold text-center mb-8">Pros & Cons</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-emerald-50 p-6 rounded-xl border-l-8 border-emerald-500 shadow">
+                    <h3 class="text-xl font-bold text-emerald-700 mb-4">Benefits</h3>
+                    <ul class="space-y-3">
+                        <li>✨ <strong>Highly Specific:</strong> Targets only what is needed.</li>
+                        <li>✨ <strong>Mass Production:</strong> Hybridomas allow for unlimited supply.</li>
+                        <li>✨ <strong>Consistency:</strong> High reliability in clinical results.</li>
+                        <li>✨ <strong>Diagnostic Power:</strong> Essential for early disease detection.</li>
+                    </ul>
+                </div>
+                <div class="bg-amber-50 p-6 rounded-xl border-l-8 border-amber-500 shadow">
+                    <h3 class="text-xl font-bold text-amber-700 mb-4">Limitations</h3>
+                    <li>⚠️ <strong>High Cost:</strong> Very expensive to develop and produce.</li>
+                    <li>⚠️ <strong>Complexity:</strong> Requires high levels of technical expertise.</li>
+                    <li>⚠️ <strong>Too Specific:</strong> May fail to detect variants across species.</li>
+                    <li>⚠️ <strong>Time-Consuming:</strong> Clones take a long time to stabilize.</li>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Progress Check (New Retrieval Section) -->
+        <section class="card p-8 bg-white shadow-xl">
+            <h2 class="text-3xl font-bold text-center mb-8 text-blue-800">Progress Check</h2>
+            <div class="space-y-8 max-w-3xl mx-auto">
+                <!-- Q1 -->
+                <div class="space-y-2">
+                    <label class="block font-semibold">1. What are monoclonal antibodies?</label>
+                    <textarea id="q1" rows="3" class="w-full p-4 rounded-lg border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none transition" placeholder="Enter your answer..."></textarea>
+                    <div id="q1-feedback" class="text-sm font-medium hidden p-3 rounded-lg"></div>
+                </div>
+                <!-- Q2 -->
+                <div class="space-y-2">
+                    <label class="block font-semibold">2. What is a hybridoma cell?</label>
+                    <textarea id="q2" rows="3" class="w-full p-4 rounded-lg border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none transition" placeholder="Enter your answer..."></textarea>
+                    <div id="q2-feedback" class="text-sm font-medium hidden p-3 rounded-lg"></div>
+                </div>
+                <!-- Q3 -->
+                <div class="space-y-2">
+                    <label class="block font-semibold">3. Describe how monoclonal antibodies are produced.</label>
+                    <textarea id="q3" rows="4" class="w-full p-4 rounded-lg border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none transition" placeholder="Enter your answer..."></textarea>
+                    <div id="q3-feedback" class="text-sm font-medium hidden p-3 rounded-lg"></div>
+                </div>
+                <!-- Q4 -->
+                <div class="space-y-2">
+                    <label class="block font-semibold">4. State four uses of monoclonal antibodies.</label>
+                    <textarea id="q4" rows="3" class="w-full p-4 rounded-lg border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none transition" placeholder="Enter your answer..."></textarea>
+                    <div id="q4-feedback" class="text-sm font-medium hidden p-3 rounded-lg"></div>
+                </div>
+                <!-- Q5 -->
+                <div class="space-y-2">
+                    <label class="block font-semibold">5. State benefits and limitations of monoclonal antibodies.</label>
+                    <textarea id="q5" rows="4" class="w-full p-4 rounded-lg border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none transition" placeholder="Enter your answer..."></textarea>
+                    <div id="q5-feedback" class="text-sm font-medium hidden p-3 rounded-lg"></div>
+                </div>
+
+                <div class="text-center pt-4">
+                    <button onclick="markAllQuestions()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-12 rounded-full shadow-lg transform transition active:scale-95">
+                        Submit and Mark My Answers
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-200 py-8 text-center text-slate-500 text-sm">
+        <p>&copy; 2024 Monoclonal Antibodies Resource</p>
+    </footer>
+
+    <script>
+        // Production Step Highlighter
+        function highlightStep(element, stepIndex) {
+            document.querySelectorAll('.interactive-step').forEach(el => el.classList.remove('active-step'));
+            element.classList.add('active-step');
+            if(stepIndex) setSimStep(stepIndex);
+        }
+
+        // --- Production Simulation Logic ---
+        let currentSimStep = 0;
+        const simStages = [
+            { title: "Ready", desc: "Click Start to begin simulation.", content: `<div class="text-slate-400">Ready to begin...</div>` },
+            { 
+                title: "1. Vaccination", 
+                desc: "Antigens are injected into the mouse to stimulate B-cell production.",
+                content: `
+                    <div class="relative flex items-center justify-center">
+                        <svg width="120" height="80" viewBox="0 0 60 40">
+                             <ellipse cx="30" cy="25" rx="20" ry="12" fill="#d1d5db" />
+                             <circle cx="45" cy="20" r="4" fill="#d1d5db" />
+                        </svg>
+                        <div class="absolute -right-8 animate-bounce">
+                             <div class="w-12 h-2 bg-slate-300 rounded-full flex justify-end items-center">
+                                <div class="w-2 h-4 bg-blue-500 rounded-sm"></div>
+                             </div>
+                        </div>
+                    </div>
+                `
+            },
+            { 
+                title: "2. B-Cell Extraction", 
+                desc: "Lymphocytes (B-cells) are taken from the mouse's spleen.",
+                content: `
+                    <div class="flex gap-4">
+                        <div class="w-12 h-12 rounded-full bg-blue-400 flex items-center justify-center text-white font-bold animate-float">B</div>
+                        <div class="w-12 h-12 rounded-full bg-blue-400 flex items-center justify-center text-white font-bold animate-float" style="animation-delay: 0.5s">B</div>
+                        <div class="w-12 h-12 rounded-full bg-blue-400 flex items-center justify-center text-white font-bold animate-float" style="animation-delay: 1s">B</div>
+                    </div>
+                `
+            },
+            { 
+                title: "3. Myeloma Cells", 
+                desc: "Cancerous myeloma cells are prepared for fusion.",
+                content: `
+                    <div class="flex gap-4">
+                        <div class="w-14 h-14 rounded-full bg-red-400/50 border-2 border-red-500 animate-pulse"></div>
+                        <div class="w-14 h-14 rounded-full bg-red-400/50 border-2 border-red-500 animate-pulse" style="animation-delay: 0.2s"></div>
+                    </div>
+                `
+            },
+            { 
+                title: "4. Fusion", 
+                desc: "B-cells and Myeloma cells fuse to create immortal Hybridoma cells.",
+                content: `
+                    <div class="flex items-center gap-2">
+                        <div class="w-10 h-10 rounded-full bg-blue-400"></div>
+                        <span class="text-2xl font-bold">+</span>
+                        <div class="w-10 h-10 rounded-full bg-red-400"></div>
+                        <span class="text-2xl font-bold">→</span>
+                        <div class="w-16 h-16 rounded-full bg-purple-500 border-4 border-white cell-fusion flex items-center justify-center text-white text-[10px] font-bold">HYBRID</div>
+                    </div>
+                `
+            },
+            { 
+                title: "5. Cloning", 
+                desc: "Hybridoma cells multiply rapidly in a culture medium.",
+                content: `
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="w-8 h-8 rounded-full bg-purple-500 animate-pulse"></div>
+                        <div class="w-8 h-8 rounded-full bg-purple-500 animate-pulse" style="animation-delay:0.1s"></div>
+                        <div class="w-8 h-8 rounded-full bg-purple-500 animate-pulse" style="animation-delay:0.2s"></div>
+                        <div class="w-8 h-8 rounded-full bg-purple-500 animate-pulse" style="animation-delay:0.3s"></div>
+                        <div class="w-8 h-8 rounded-full bg-purple-500 animate-pulse" style="animation-delay:0.4s"></div>
+                        <div class="w-8 h-8 rounded-full bg-purple-500 animate-pulse" style="animation-delay:0.5s"></div>
+                    </div>
+                `
+            },
+            { 
+                title: "6. Harvesting", 
+                desc: "The identical monoclonal antibodies are separated and collected.",
+                content: `
+                    <div class="relative w-full h-full flex flex-wrap items-center justify-center gap-4">
+                        <svg width="40" height="40" viewBox="0 0 100 100" class="animate-float">
+                            <path d="M50,40 L50,80 M50,40 L20,10 M50,40 L80,10" class="antibody-shape" />
+                        </svg>
+                        <svg width="40" height="40" viewBox="0 0 100 100" class="animate-float" style="animation-delay: 0.5s">
+                            <path d="M50,40 L50,80 M50,40 L20,10 M50,40 L80,10" class="antibody-shape" />
+                        </svg>
+                        <svg width="40" height="40" viewBox="0 0 100 100" class="animate-float" style="animation-delay: 1s">
+                            <path d="M50,40 L50,80 M50,40 L20,10 M50,40 L80,10" class="antibody-shape" />
+                        </svg>
+                    </div>
+                `
+            }
+        ];
+
+        function startProductionSim() {
+            setSimStep(1);
+            document.getElementById('next-sim-btn').disabled = false;
+            document.getElementById('next-sim-btn').classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+
+        function nextSimStep() {
+            if (currentSimStep < 6) {
+                setSimStep(currentSimStep + 1);
+            } else {
+                setSimStep(1); // Loop back
+            }
+        }
+
+        function setSimStep(step) {
+            currentSimStep = step;
+            const stage = simStages[step];
+            
+            // Update Text
+            document.getElementById('sim-title').textContent = stage.title;
+            document.getElementById('sim-description').textContent = stage.desc;
+            document.getElementById('sim-stage-content').innerHTML = stage.content;
+
+            // Update Dots
+            const dots = document.getElementById('sim-progress-dots').children;
+            Array.from(dots).forEach((dot, i) => {
+                dot.className = `h-2 rounded transition-all duration-300 ${i < step ? 'bg-blue-500 w-full' : 'bg-slate-200'}`;
+            });
+
+            // Highlight Step Card below
+            const stepCards = document.querySelectorAll('.interactive-step');
+            stepCards.forEach((card, i) => {
+                if (i === step - 1) {
+                    card.classList.add('active-step');
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    card.classList.remove('active-step');
+                }
+            });
+        }
+
+        // Pregnancy Test Animation
+        function simulateTest(positive) {
+            const resultLine = document.getElementById('result-line');
+            const controlLine = document.getElementById('control-line');
+            const stick = document.getElementById('test-stick');
+
+            // Reset
+            resultLine.classList.add('hidden');
+            controlLine.classList.add('hidden');
+            stick.classList.remove('animate-pulse');
+
+            if (!positive) return;
+
+            // Simulate flow
+            stick.classList.add('animate-pulse');
+            
+            setTimeout(() => {
+                resultLine.classList.remove('hidden');
+            }, 1000);
+
+            setTimeout(() => {
+                controlLine.classList.remove('hidden');
+                stick.classList.remove('animate-pulse');
+            }, 2000);
+        }
+
+        // --- Marking Logic ---
+        function markAllQuestions() {
+            const criteria = [
+                { id: 'q1', keywords: ['identical', 'single', 'same', 'copy', 'antibody', 'clone'], req: 2, msg: 'Correct! Monoclonal antibodies are identical copies of a single type of antibody.' },
+                { id: 'q2', keywords: ['fusion', 'fuse', 'lymphocyte', 'myeloma', 'b cell', 'cancer', 'tumour'], req: 2, msg: 'Great! A hybridoma is formed by fusing a B-lymphocyte with a myeloma cell.' },
+                { id: 'q3', keywords: ['vaccinate', 'antigen', 'extract', 'lymphocyte', 'fuse', 'hybridoma', 'culture', 'myeloma', 'separate'], req: 4, msg: 'Excellent description of the production steps.' },
+                { id: 'q4', keywords: ['pregnancy', 'hiv', 'aids', 'cancer', 'hormone', 'dye', 'fluorescent', 'diagnostic', 'interferon'], req: 3, msg: 'Well done! You listed several key medical applications.' },
+                { id: 'q5', keywords: ['specific', 'large quantity', 'consistency', 'expensive', 'time', 'expertise', 'specialist', 'side effect'], req: 3, msg: 'Good evaluation. You noted both the technical advantages and the practical challenges like cost.' }
+            ];
+
+            criteria.forEach(item => {
+                const text = document.getElementById(item.id).value.toLowerCase();
+                const feedbackEl = document.getElementById(item.id + '-feedback');
+                let found = item.keywords.filter(k => text.includes(k));
+                
+                feedbackEl.classList.remove('hidden');
+                if (found.length >= item.req) {
+                    feedbackEl.className = "text-sm font-medium p-3 rounded-lg bg-green-100 text-green-800 mt-2";
+                    feedbackEl.innerHTML = `✅ ${item.msg}`;
+                } else {
+                    feedbackEl.className = "text-sm font-medium p-3 rounded-lg bg-amber-100 text-amber-800 mt-2";
+                    feedbackEl.innerHTML = `⚠️ Keep going! Try to include keywords like: ${item.keywords.slice(0,3).join(', ')}.`;
+                }
+            });
+        }
+    </script>
+</body>
+</html>
